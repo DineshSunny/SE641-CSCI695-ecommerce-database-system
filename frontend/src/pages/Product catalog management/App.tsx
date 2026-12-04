@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { loadStorefrontProducts, type StorefrontProduct } from '../../services/catalogService'
 import { getOrderStatus, loadOrders, saveOrder, type Order } from './orders'
 import AdminCatalog from '../admin product management/AdminCatalog'
 import AdminLogin from '../admin product management/AdminLogin'
@@ -13,6 +14,19 @@ const orderDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeSt
 
 export default function App() {
   const [catalog, setCatalog] = useState(loadCatalog)
+  const [storefrontProducts, setStorefrontProducts] = useState<StorefrontProduct[] | null>(null)
+  const [catalogError, setCatalogError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadStorefrontProducts(controller.signal)
+      .then(setStorefrontProducts)
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalogError(true)
+      })
+    return () => controller.abort()
+  }, [])
+
   const [showAdmin, setShowAdmin] = useState(false)
   const [adminSignedIn, setAdminSignedIn] = useState(false)
   const [search, setSearch] = useState('')
@@ -67,7 +81,7 @@ export default function App() {
   }
 
   const query = search.trim().toLowerCase()
-  const matchingProducts = catalog.products.filter((product) =>
+  const matchingProducts = (storefrontProducts ?? []).filter((product) =>
     product.name.toLowerCase().includes(query),
   )
 
@@ -345,7 +359,11 @@ export default function App() {
         />
         </section>
 
-        {matchingProducts.length === 0 ? (
+        {catalogError ? (
+          <p role="alert">Could not load products. Check that the backend is running and refresh the page.</p>
+        ) : storefrontProducts === null ? (
+          <p role="status">Loading products…</p>
+        ) : matchingProducts.length === 0 ? (
           <p>No products found.</p>
         ) : (
           <ul className="product-grid">
