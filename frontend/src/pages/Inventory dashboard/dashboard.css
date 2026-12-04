@@ -1,0 +1,27 @@
+.inventory-dashboard { display: grid; gap: 1rem; margin-top: 1rem; }
+.dashboard-metrics, .dashboard-panels { display: grid; gap: 1rem; }
+.dashboard-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+}
+.dashboard-metrics dt, .dashboard-metrics small { color: var(--muted); }
+.dashboard-metrics dd {
+  margin: .25rem 0 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dashboard-panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.dashboard-list { list-style: none; margin: 0; padding: 0; }
+.dashboard-row, .dashboard-bar { gap: .5rem 1rem; padding-block: .45rem; }
+.dashboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.dashboard-row + .dashboard-row { border-top: 1px solid var(--line); }
+.dashboard-bar { display: grid; grid-template-columns: 6rem 1fr auto; align-items: center; }
+.dashboard-bar-track { height: .6rem; border-radius: 1rem; background: #e4f3eb; overflow: hidden; }
+.dashboard-bar-track span { display: block; height: 100%; background: var(--accent); }
